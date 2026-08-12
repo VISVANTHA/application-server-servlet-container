@@ -1,0 +1,29 @@
+JAVA APPLICATION SERVER / SERVLET CONTAINER
+===========================================
+
+CLIENT
+  -> Frontend Java (frontend_java)
+  -> HTTP Request
+  -> Servlet Container (embedded Jetty)
+       -> Request Receiver (ServerConnector)
+       -> Request Parser (servlet request)
+       -> RequestRouter
+       -> Servlet Lifecycle (init / service / destroy)
+       -> Servlet/API Handler (Health / Version / Application)
+       -> Service Layer
+       -> In-memory Persistence
+       -> Response Builder
+  -> HTTP Response
+  -> Frontend
+  -> CLIENT
+
+Modules:
+  shared/          VersionInfo, RequestInfo, ResponseInfo, BuildContext
+  frontend_java/   HTTP client + display (no business logic)
+  backend_java/    Jetty container, router, servlets, service
+  config/          server.properties (single config)
+  quality/         shared tools, configs, reports
+
+Build flow:
+  Git branch -> FE/BE parse -> toolchain validate -> Maven
+  -> tests/JaCoCo -> quality tools -> start server -> E2E -> report

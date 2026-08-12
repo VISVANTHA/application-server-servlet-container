@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <!-- Shared PIT defaults consumed by quality/scripts/run-pit.sh -->
+  <targetClasses>
+    <param>backend.*</param>
+    <param>shared.*</param>
+    <param>frontend.*</param>
+  </targetClasses>
+  <targetTests>
+    <param>backend.*</param>
+    <param>shared.*</param>
+    <param>frontend.*</param>
+  </targetTests>
+  <mutators>
+    <mutator>DEFAULTS</mutator>
+  </mutators>
+  <timeoutConstant>5000</timeoutConstant>
+</configuration>
