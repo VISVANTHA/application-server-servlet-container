@@ -41,7 +41,9 @@ def set_env() -> None:
     os.environ["TMP"] = r"D:\temp"
     Path(r"D:\temp").mkdir(parents=True, exist_ok=True)
     Path(r"D:\.m2\repository").mkdir(parents=True, exist_ok=True)
-    os.environ["MAVEN_OPTS"] = os.environ.get("MAVEN_OPTS", "") + " -Djava.io.tmpdir=D:/temp"
+    os.environ["MAVEN_OPTS"] = (
+        "-Xms32m -Xmx384m -XX:+UseSerialGC -Djava.io.tmpdir=D:/temp"
+    )
     # Prefer project toolchains/settings on D:
     user_m2 = Path.home() / ".m2"
     user_m2.mkdir(parents=True, exist_ok=True)
