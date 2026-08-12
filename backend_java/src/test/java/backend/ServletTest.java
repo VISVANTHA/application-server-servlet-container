@@ -21,7 +21,7 @@ public class ServletTest {
     @Test
     public void versionInfoUsesBuildContext() {
         BuildContext ctx = new BuildContext("8", "11", "Java_FE8_BE11",
-                "127.0.0.1", 8080, "");
+                "127.0.0.1", 18080, "");
         assertTrue(ctx.toVersionInfo("running").toJson().contains("Java_FE8_BE11"));
     }
 }
