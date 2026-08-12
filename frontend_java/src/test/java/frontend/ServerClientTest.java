@@ -22,8 +22,8 @@ public class ServerClientTest {
     @Test
     public void stripsTrailingSlash() throws Exception {
         // Exercise constructor normalization without network.
-        ServerClient client = new ServerClient("http://127.0.0.1:8080/");
-        assertEquals("http://127.0.0.1:8080", clientBase(client));
+        ServerClient client = new ServerClient("http://127.0.0.1:18080/");
+        assertEquals("http://127.0.0.1:18080", clientBase(client));
     }
 
     private static String clientBase(ServerClient client) throws Exception {
