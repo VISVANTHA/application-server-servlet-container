@@ -34,7 +34,7 @@ starts the server, and runs HTTP + frontend E2E checks.
 
 After a successful server start (defaults from `config/server.properties`):
 
-- UI / frontend view: `http://127.0.0.1:8080/ui`
-- Backend base: `http://127.0.0.1:8080`
-- Health: `http://127.0.0.1:8080/health`
-- Version: `http://127.0.0.1:8080/version`
+- UI / frontend view: `http://127.0.0.1:18080/ui`
+- Backend base: `http://127.0.0.1:18080`
+- Health: `http://127.0.0.1:18080/health`
+- Version: `http://127.0.0.1:18080/version`
