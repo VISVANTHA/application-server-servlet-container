@@ -89,7 +89,7 @@ public final class BuildContext {
                 System.getenv("GIT_BRANCH"),
                 pomProps.getProperty("project.branch.name"), "Java_FE8_BE11");
         String host = serverProps.getProperty("server.host", "127.0.0.1");
-        int port = Integer.parseInt(serverProps.getProperty("server.port", "8080"));
+        int port = Integer.parseInt(serverProps.getProperty("server.port", "18080"));
         String context = serverProps.getProperty("server.context-path", "");
         return new BuildContext(fe, be, branch, host, port, context);
     }
