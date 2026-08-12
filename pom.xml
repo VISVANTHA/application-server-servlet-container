@@ -19,8 +19,8 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <frontend.java.version>8</frontend.java.version>
-    <backend.java.version>11</backend.java.version>
-    <project.branch.name>Java_FE8_BE11</project.branch.name>
+    <backend.java.version>25</backend.java.version>
+    <project.branch.name>Java_FE8_BE25</project.branch.name>
     <shared.java.version>8</shared.java.version>
     <junit.version>4.13.2</junit.version>
     <jetty.version>9.4.57.v20241219</jetty.version>
