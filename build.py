@@ -323,10 +323,14 @@ def run_maven_quality() -> dict[str, bool]:
             mvn
             + [
                 "-q",
+                "-T",
+                "1",
                 "org.pitest:pitest-maven:1.17.0:mutationCoverage",
                 "-DwithHistory=false",
                 "-DoutputFormats=XML,HTML",
                 "-DtimestampedReports=false",
+                "-Dthreads=1",
+                "-DjvmArgs=-Xmx256m",
             ],
             check=False,
         )
@@ -526,6 +530,8 @@ def start_and_e2e(fe: str, be: str, branch: str) -> dict[str, bool]:
         mvn
         + [
             "-q",
+            "-T",
+            "1",
             "-pl",
             "backend_java",
             "-am",
@@ -604,6 +610,8 @@ def start_and_e2e(fe: str, be: str, branch: str) -> dict[str, bool]:
             mvn
             + [
                 "-q",
+                "-T",
+                "1",
                 "-pl",
                 "frontend_java",
                 "-am",
@@ -796,10 +804,21 @@ def main() -> int:
     mark("git", run_git_validation(branch, fe, be))
 
     mvn = mvn_cmd()
+    # Clear stale resolution failures for the multi-module artifact
+    stale = Path(r"D:\.m2\repository\com\testable")
+    if stale.exists():
+        shutil.rmtree(stale, ignore_errors=True)
+
     try:
-        run(mvn + ["-q", "-pl", "shared", "-am", "package", "-DskipTests"])
-        mark("shared_build", True)
-    except Exception:
+        run(mvn + ["-q", "-T", "1", "clean", "install", "-DskipTests"])
+        mark("shared_build", (ROOT / "shared" / "target").exists())
+        mark("frontend_build", (ROOT / "frontend_java" / "target").exists())
+        mark("backend_build", (ROOT / "backend_java" / "target").exists())
+        if not (RESULTS["shared_build"] == "PASS" and RESULTS["frontend_build"] == "PASS"
+                and RESULTS["backend_build"] == "PASS"):
+            raise RuntimeError("module target directories missing after install")
+    except Exception as ex:
+        print(ex, file=sys.stderr)
         mark("shared_build", False)
         mark("frontend_build", False)
         mark("backend_build", False)
@@ -807,46 +826,21 @@ def main() -> int:
         return print_final(branch, fe, be)
 
     try:
-        run(mvn + ["-q", "-pl", "frontend_java", "-am", "package", "-DskipTests"])
-        mark("frontend_build", True)
-    except Exception:
-        mark("frontend_build", False)
-        mark("backend_build", False)
-        mark("unit_tests", False)
-        return print_final(branch, fe, be)
-
-    try:
-        run(mvn + ["-q", "-pl", "backend_java", "-am", "package", "-DskipTests"])
-        mark("backend_build", True)
-    except Exception:
-        mark("backend_build", False)
-        mark("unit_tests", False)
-        return print_final(branch, fe, be)
-
-    try:
-        run(mvn + ["-q", "test"])
+        run(mvn + ["-q", "-T", "1", "test"])
         mark("unit_tests", True)
     except Exception:
         mark("unit_tests", False)
         return print_final(branch, fe, be)
 
-    # JaCoCo reports from surefire/test phase (plugin bound on modules)
+    # Generate JaCoCo XML reports from existing exec files
     try:
-        run(mvn + ["-q", "verify", "-DskipTests"])  # generate reports if tests already ran
+        run(mvn + ["-q", "-T", "1", "jacoco:report"])
     except Exception:
         pass
-    # Re-run test with jacoco if xml missing
     coverage = collect_jacoco()
-    if coverage is None:
-        try:
-            run(mvn + ["-q", "clean", "test"])
-            coverage = collect_jacoco()
-        except Exception:
-            coverage = None
     mark("jacoco", coverage is not None and coverage.exists())
-    if not RESULTS["jacoco"] == "PASS":
+    if RESULTS.get("jacoco") != "PASS":
         mark("diff-cover", False)
-        # still continue quality but fail overall
 
     qflags = run_maven_quality()
     for k, v in qflags.items():
