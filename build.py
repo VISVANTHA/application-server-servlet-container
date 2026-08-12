@@ -519,7 +519,7 @@ def start_and_e2e(fe: str, be: str, branch: str) -> dict[str, bool]:
             k, v = line.split("=", 1)
             props[k.strip()] = v.strip()
     host = props.get("server.host", "127.0.0.1")
-    port = props.get("server.port", "8080")
+    port = props.get("server.port", "18080")
     base = f"http://{host}:{port}"
 
     be_home = resolve_jdk(be)
@@ -572,7 +572,7 @@ def start_and_e2e(fe: str, be: str, branch: str) -> dict[str, bool]:
                 raise RuntimeError(f"Server exited early: {out}")
             try:
                 code, body = http_get(base + "/health")
-                if code == 200 and "healthy" in body:
+                if code == 200 and "healthy" in body and "container" in body and "running" in body:
                     ready = True
                     break
             except Exception:
@@ -583,7 +583,12 @@ def start_and_e2e(fe: str, be: str, branch: str) -> dict[str, bool]:
             return flags
 
         code, body = http_get(base + "/health")
-        flags["health"] = code == 200 and "healthy" in body and "running" in body
+        flags["health"] = (
+            code == 200
+            and "\"status\":\"healthy\"" in body
+            and "\"server\":\"available\"" in body
+            and "\"container\":\"running\"" in body
+        )
 
         code, body = http_get(base + "/version")
         flags["version"] = (
