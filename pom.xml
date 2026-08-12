@@ -24,7 +24,7 @@
     <shared.java.version>21</shared.java.version>
     <junit.version>4.13.2</junit.version>
     <jetty.version>9.4.57.v20241219</jetty.version>
-    <jacoco.version>0.8.12</jacoco.version>
+    <jacoco.version>0.8.14</jacoco.version>
     <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
     <maven.surefire.plugin.version>3.2.5</maven.surefire.plugin.version>
   </properties>
